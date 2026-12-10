@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="DeepGuard — AI-Powered Deepfake Detection for images and videos. A BCA project from Galgotias University.">
+  <title>DeepGuard — AI-Powered Deepfake Detection</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="bg-glow bg-glow--one" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow--two" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#home" aria-label="DeepGuard home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 2.5 4.5 5.2v6.1c0 4.9 3.2 8.5 7.5 10.2 4.3-1.7 7.5-5.3 7.5-10.2V5.2L12 2.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+            <path d="m8.8 12.1 2.2 2.2 4.2-4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="brand-name">Deep<span>Guard</span></span>
+      </a>
+
+      <button id="nav-toggle" class="nav-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="site-nav">
+        <span></span><span></span><span></span>
+      </button>
+
+      <nav id="site-nav" class="site-nav" aria-label="Main navigation">
+        <a href="#home">Home</a>
+        <a href="#detector">Detector</a>
+        <a href="#how-it-works">How It Works</a>
+        <a href="#model-results">Model &amp; Results</a>
+        <a href="#team">Team</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page">
+    <!-- ================= Hero ================= -->
+    <section id="home" class="hero reveal">
+      <p class="hero-eyebrow">Deepfake Content Detection for Cybersecurity · BCA3033</p>
+      <h1>AI-Powered Deepfake Detection</h1>
+      <p class="hero-sub">
+        DeepGuard checks whether a face image or video is real or AI-generated.
+        Upload your media and get a clear REAL or DEEPFAKE verdict with a
+        confidence score — powered by an Xception convolutional neural network.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-hero" href="#detector">Try the Detector</a>
+        <a class="btn btn-hero-ghost" href="#how-it-works">How It Works</a>
+      </div>
+      <dl class="hero-stats">
+        <div class="stat-card">
+          <dt>Test accuracy</dt>
+          <dd>95.78%</dd>
+        </div>
+        <div class="stat-card">
+          <dt>Training images</dt>
+          <dd>12,890</dd>
+        </div>
+        <div class="stat-card">
+          <dt>Media support</dt>
+          <dd>Image + Video</dd>
+        </div>
+      </dl>
+    </section>
+
+    <!-- ================= Detector ================= -->
+    <section id="detector" class="section reveal" aria-labelledby="detector-heading">
+      <div class="section-head">
+        <p class="section-eyebrow">Detector</p>
+        <h2 id="detector-heading">Check an image or video</h2>
+        <p>Select a file, press Analyze, and DeepGuard will examine it for signs of AI manipulation.</p>
+      </div>
+
+      <div class="card upload-card">
+        <h3 class="card-title">Analyse media</h3>
+
+        <div id="drop-zone" class="drop-zone" role="button" tabindex="0"
+             aria-label="Upload an image or video. Drag and drop a file here, or press Enter to browse.">
+          <svg class="drop-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 16V4m0 0 4.2 4.2M12 4 7.8 8.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M4 16.5v2A2.5 2.5 0 0 0 6.5 21h11A2.5 2.5 0 0 0 20 18.5v-2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+          <p class="drop-title">Drag &amp; drop your file here</p>
+          <p class="drop-sub">or <span class="drop-link">click to browse</span> your device</p>
+          <p class="drop-formats">
+            Images: JPG, PNG, WebP &nbsp;·&nbsp; Videos: MP4, WebM, MOV (up to 60 seconds)
+          </p>
+          <input id="file-input" type="file" hidden
+                 accept=".jpg,.jpeg,.png,.webp,.mp4,.mov,.webm,.avi,image/jpeg,image/png,image/webp,video/mp4,video/quicktime,video/webm,video/x-msvideo">
+        </div>
+
+        <div id="preview-wrap" class="preview-wrap" hidden>
+          <div class="preview-media">
+            <img id="preview-image" alt="Preview of the selected image" hidden>
+            <video id="preview-video" controls playsinline preload="metadata" hidden></video>
+          </div>
+          <div class="file-meta">
+            <p id="file-name" class="file-name"></p>
+            <p id="file-size" class="file-size"></p>
+          </div>
+          <button id="remove-file" type="button" class="btn btn-ghost">Remove</button>
+        </div>
+
+        <button id="analyze-btn" type="button" class="btn btn-primary" disabled>
+          <span id="analyze-label">Analyze</span>
+          <span id="analyze-spinner" class="spinner" hidden aria-hidden="true"></span>
+        </button>
+
+        <div class="sample-row">
+          <span>Try a sample:</span>
+          <button type="button" class="btn btn-ghost sample-btn" data-sample="samples/real_00000.jpg" data-name="real_00000.jpg">Real sample</button>
+          <button type="button" class="btn btn-ghost sample-btn" data-sample="samples/fake_00000.jpg" data-name="fake_00000.jpg">Fake sample</button>
+        </div>
+        <p id="model-status" class="loading-status" role="status" aria-live="polite">AI model loads on first Analyze (one-time ~21 MB download).</p>
+
+        <p id="loading-status" class="loading-status" role="status" aria-live="polite" hidden>
+          Analysing… this can take a few seconds, longer for video.
+        </p>
+
+        <div id="error-box" class="error-box" role="alert" hidden>
+          <strong>Something went wrong.</strong>
+          <span id="error-message"></span>
+        </div>
+
+        <p class="sample-note">
+          Tip: use the sample buttons below the upload box to try DeepGuard instantly. The AI model (about 21 MB) downloads once on first use, then runs on your device.
+          Results are a model prediction, not a guarantee — always verify
+          important media through additional sources.
+        </p>
+      </div>
+
+      <div id="result-card" class="card result-card" aria-live="polite" hidden>
+        <div class="result-head">
+          <div>
+            <p class="result-eyebrow">Verdict</p>
+            <p id="result-label" class="result-label">—</p>
+          </div>
+          <div class="result-confidence">
+            <p id="result-confidence" class="confidence-value">—</p>
+            <p class="confidence-caption">confidence</p>
+          </div>
+        </div>
+
+        <div class="meter" role="meter" aria-label="Confidence" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="confidence-meter">
+          <div id="confidence-bar" class="meter-bar"></div>
+        </div>
+        <div class="meter-scale" aria-hidden="true"><span>0%</span><span>50%</span><span>100%</span></div>
+
+        <dl class="score-details">
+          <div>
+            <dt>Score</dt>
+            <dd id="result-score">—</dd>
+          </div>
+          <div id="frames-analyzed-row" hidden>
+            <dt>Frames analyzed</dt>
+            <dd id="frames-analyzed">—</dd>
+          </div>
+          <div>
+            <dt>File</dt>
+            <dd id="result-file">—</dd>
+          </div>
+        </dl>
+
+        <div id="frames-section" hidden>
+          <h3 class="frames-title">Frame breakdown</h3>
+          <p class="frames-sub">Per-frame verdicts sampled from the video, one frame every 0.5 seconds.</p>
+          <div id="frames-grid" class="frames-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= How It Works ================= -->
+    <section id="how-it-works" class="section reveal" aria-labelledby="how-heading">
+      <div class="section-head">
+        <p class="section-eyebrow">How It Works</p>
+        <h2 id="how-heading">From upload to verdict</h2>
+        <p>DeepGuard runs the AI model directly in your browser on this website. Your media never leaves your device.</p>
+      </div>
+
+      <ol class="steps-grid">
+        <li class="step-card">
+          <span class="step-number">1</span>
+          <h3>Upload media</h3>
+          <p>The user selects a face image or a short video (up to 60 seconds) on this website.</p>
+        </li>
+        <li class="step-card">
+          <span class="step-number">2</span>
+          <h3>Preprocess</h3>
+          <p>Images are resized to 224×224 pixels. For video, your browser extracts one frame every 0.5 seconds.</p>
+        </li>
+        <li class="step-card">
+          <span class="step-number">3</span>
+          <h3>Xception CNN analysis</h3>
+          <p>The Xception model studies each image or frame for visual artifacts left behind by deepfake generation.</p>
+        </li>
+        <li class="step-card">
+          <span class="step-number">4</span>
+          <h3>Get the result</h3>
+          <p>The in-browser model returns a REAL or DEEPFAKE verdict with a confidence score. Videos also get a frame-by-frame breakdown.</p>
+        </li>
+      </ol>
+
+      <p class="architecture-line">
+        <strong>Architecture:</strong> Web browser &rarr; TensorFlow.js &rarr; Xception CNN (runs 100% on your device)
+      </p>
+    </section>
+
+    <!-- ================= Model & Results ================= -->
+    <section id="model-results" class="section reveal" aria-labelledby="model-heading">
+      <div class="section-head">
+        <p class="section-eyebrow">Model &amp; Results</p>
+        <h2 id="model-heading">The model behind DeepGuard</h2>
+        <p>
+          DeepGuard uses the Xception convolutional neural network. Xception replaces
+          standard convolutions with <strong>depthwise separable convolutions</strong>, which
+          learn rich visual patterns with far fewer parameters. We applied
+          <strong>transfer learning</strong> from ImageNet weights and fine-tuned the model
+          on our deepfake dataset. Every input is a 224×224 RGB image, and the model
+          outputs a sigmoid score: 0.5 or above means REAL, below 0.5 means DEEPFAKE.
+        </p>
+      </div>
+
+      <div class="info-grid">
+        <article class="info-card">
+          <h3>Dataset</h3>
+          <p>12,890 images in total — 7,000 FAKE and 5,890 REAL.</p>
+          <ul class="plain-list">
+            <li>Training: 10,271 images</li>
+            <li>Validation: 1,317 images</li>
+            <li>Testing: 1,302 images</li>
+          </ul>
+          <p>The data was strictly partitioned to prevent leakage between training and testing.</p>
+        </article>
+
+        <article class="info-card">
+          <h3>Final performance</h3>
+          <dl class="metric-list">
+            <div><dt>Test accuracy</dt><dd>95.78%</dd></div>
+            <div><dt>F1-score</dt><dd>95.41%</dd></div>
+            <div><dt>ROC-AUC</dt><dd>0.9937</dd></div>
+          </dl>
+          <p>An AUC close to 1.0 shows the model separates real and fake media very reliably.</p>
+        </article>
+      </div>
+
+      <div class="card table-card">
+        <h3 class="card-title">Model comparison on the test dataset</h3>
+        <div class="table-wrap">
+          <table class="results-table">
+            <thead>
+              <tr><th scope="col">Model architecture</th><th scope="col">Test accuracy</th><th scope="col">Selected</th></tr>
+            </thead>
+            <tbody>
+              <tr class="is-selected"><td>Original Xception</td><td>95.78%</td><td>Yes</td></tr>
+              <tr><td>Retrained Xception</td><td>92.40%</td><td>No</td></tr>
+              <tr><td>EfficientNet</td><td>88.33%</td><td>No</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-note">The Original Xception model performed best, so it became DeepGuard&rsquo;s production model.</p>
+      </div>
+    </section>
+
+    <!-- ================= Team ================= -->
+    <section id="team" class="section reveal" aria-labelledby="team-heading">
+      <div class="section-head">
+        <p class="section-eyebrow">Team</p>
+        <h2 id="team-heading">Meet the team</h2>
+        <p>
+          DeepGuard was built by BCA students of the School of Computer Applications
+          and Technology, Galgotias University, Greater Noida, as the project
+          <strong>Deepfake Content Detection for Cybersecurity (BCA3033)</strong>.
+        </p>
+      </div>
+
+      <div class="team-grid">
+        <article class="team-card">
+          <span class="team-avatar" aria-hidden="true">AS</span>
+          <h3>Arvind Kumar Sharma</h3>
+          <p>BCA · Galgotias University</p>
+        </article>
+        <article class="team-card">
+          <span class="team-avatar" aria-hidden="true">AO</span>
+          <h3>Ananya Ojha</h3>
+          <p>BCA · Galgotias University</p>
+        </article>
+        <article class="team-card">
+          <span class="team-avatar" aria-hidden="true">AS</span>
+          <h3>Arya Singh</h3>
+          <p>BCA · Galgotias University</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ================= FAQ ================= -->
+    <section id="faq" class="section reveal" aria-labelledby="faq-heading">
+      <div class="section-head">
+        <p class="section-eyebrow">FAQ</p>
+        <h2 id="faq-heading">Frequently asked questions</h2>
+      </div>
+
+      <div class="faq-list">
+        <details class="faq-item">
+          <summary>What is a deepfake?</summary>
+          <p>A deepfake is AI-generated or AI-manipulated media, usually a face image or video, that looks realistic but is not genuine. Deepfakes can be used for fraud, misinformation, and identity misuse.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Does DeepGuard support both images and videos?</summary>
+          <p>Yes. Upload a single image for an instant verdict, or a video up to 60 seconds. For video, DeepGuard checks one frame every 0.5 seconds and shows a frame-by-frame breakdown with an overall result.</p>
+        </details>
+        <details class="faq-item">
+          <summary>How accurate is DeepGuard?</summary>
+          <p>On the held-out test dataset, the selected Xception model achieved 95.78% accuracy, an F1-score of 95.41%, and a ROC-AUC of 0.9937. It is a strong screening tool, but no detector is perfect — verify important media through additional sources.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Which file types can I upload?</summary>
+          <p>Images: JPG, PNG, and WebP. Videos: MP4, WebM, and MOV, up to 60 seconds long (formats your browser can play). Unsupported formats are rejected with a clear error message.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Is my uploaded media stored?</summary>
+          <p>No. On this website the model runs entirely in your browser — your image or video is never uploaded to any server.</p>
+        </details>
+        <details class="faq-item">
+          <summary>What are the limitations?</summary>
+          <p>Video analysis is frame-based, so it does not study motion cues such as unnatural blinking across time. The model may also struggle with completely new deepfake generation methods it has never seen. Future work includes temporal models such as LSTM and a larger, more diverse dataset.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <p class="footer-brand">Deep<span>Guard</span></p>
+      <p>AI-Powered Deepfake Detection · Deepfake Content Detection for Cybersecurity (BCA3033)</p>
+      <p>Arvind Kumar Sharma · Ananya Ojha · Arya Singh — School of Computer Applications and Technology, Galgotias University, Greater Noida</p>
+    </div>
+  </footer>
+
+  <script src="js/tf.min.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
